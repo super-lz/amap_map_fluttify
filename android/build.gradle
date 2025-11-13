@@ -1,11 +1,12 @@
 group 'me.yohom.amap_map_fluttify'
 version '1.0-SNAPSHOT'
 
+// 插件里自己的 AGP 配置会和主工程冲突，全部干掉，让它跟主工程走
+/*
 buildscript {
     repositories {
         google()
         mavenCentral()
-        
     }
 
     dependencies {
@@ -17,30 +18,44 @@ rootProject.allprojects {
     repositories {
         google()
         mavenCentral()
-        
     }
 }
+*/
 
 apply plugin: 'com.android.library'
 
 android {
-    compileSdkVersion 31
+    // ① 必须加 namespace（AGP 8 强制要求）
+    // 建议和 AndroidManifest.xml 里的 package 保持一致，
+    // 通常就是 "me.yohom.amap_map_fluttify"
+    namespace "me.yohom.amap_map_fluttify"
+
+    // ② 跟你的 app 对齐，至少 33，建议 34
+    compileSdkVersion 34
 
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
         main.jniLibs.srcDir 'libs'
     }
+
     defaultConfig {
-        minSdkVersion 16
+        // 和主工程保持一致，不要再用 16 了
+        minSdkVersion 24
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
+
     lintOptions {
         disable 'InvalidPackage'
     }
+
+    // ③ Java 版本升到 11（和主工程统一）
     compileOptions {
-        targetCompatibility JavaVersion.VERSION_1_8
-        sourceCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
     }
+
+    // ④ 这一坨在 AGP 8 有可能出 warning/报错，
+    // 如果后面构建卡在 packagingOptions 上，可以先整块注释掉试一发。
     packagingOptions {
         merge 'res/values/values.xml'
         merge 'AndroidManifest.xml'
@@ -48,6 +63,7 @@ android {
         merge 'classes.jar'
         merge 'proguard.txt'
     }
+
     buildTypes {
         release {
             consumerProguardFiles "proguard-rules.pro"
@@ -60,8 +76,7 @@ dependencies {
     implementation 'androidx.annotation:annotation:1.1.0'
     implementation 'androidx.appcompat:appcompat:1.1.0'
     compileOnly rootProject.findProject(":foundation_fluttify")
-    // flutter plugin dependency
-    
+
     // sdk dependency
     api 'com.amap.api:3dmap:9.2.1'
 }
